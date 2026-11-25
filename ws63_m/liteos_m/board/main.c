@@ -86,10 +86,12 @@ LITE_OS_SEC_TEXT_INIT INT32 main(VOID)
 #endif
 
     ws63_board_init();
-    dprintf("\nWS63 ENTER MAIN\n");
+    PRINTK("\nWS63 ENTER MAIN\n");
 
+#ifndef LOSCFG_KERNEL_RAM_PRESET_TINY
     OsSetMainTask();
     OsCurrTaskSet((LosTaskCB *)OsGetMainTask());
+#endif
 
     ret = osKernelInitialize();
     if (ret != LOS_OK) {

@@ -50,12 +50,11 @@ extern UINTPTR g_intheap_size;
 /*=============================================================================
                     Exception module configuration
 =============================================================================*/
-#define LOSCFG_KERNEL_PRINTF                                1
 
 /*=============================================================================
                                         Initcall mechanism
 =============================================================================*/
-#define LOSCFG_KERNEL_INITCALL                              1
+#define LOSCFG_KERNEL_INITCALL                              0
 
 #ifdef __cplusplus
 #if __cplusplus

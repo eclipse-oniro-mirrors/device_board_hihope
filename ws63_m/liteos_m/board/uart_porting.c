@@ -482,6 +482,12 @@ int printf(const char *fmt, ...)
     return len;
 }
 
+
+int vprintf(const char *fmt, va_list ap)
+{
+    return board_vprintf_to_uart(fmt, ap);
+}
+
 int vsprintf(char *str, const char *fmt, va_list ap)
 {
     return board_vsnprintf_s(str, BOARD_SPRINTF_MAX, fmt, ap);
