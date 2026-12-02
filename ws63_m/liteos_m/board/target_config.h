@@ -36,12 +36,6 @@ extern "C" {
 #define LOSCFG_BASE_CORE_TICK_RESPONSE_MAX  ((UINT64)-1)
 
 /*=============================================================================
-                    Task module configuration
-=============================================================================*/
-#define LOSCFG_BASE_CORE_TIMESLICE                          1
-#define LOSCFG_BASE_CORE_TSK_MONITOR                        1
-
-/*=============================================================================
                     Memory module configuration
 =============================================================================*/
 extern UINTPTR g_intheap_begin;
@@ -49,7 +43,6 @@ extern UINTPTR g_intheap_size;
 #define LOSCFG_SYS_EXTERNAL_HEAP                            1
 #define LOSCFG_SYS_HEAP_ADDR                                (VOID *)&g_intheap_begin
 #define LOSCFG_SYS_HEAP_SIZE                                (UINTPTR)&g_intheap_size
-#define LOSCFG_MEM_MUL_POOL                                 1
 #define OS_SYS_MEM_NUM                                      20
 #define LOSCFG_KERNEL_MEM_SLAB                              0
 #define LOSCFG_MEMORY_BESTFIT                               1
@@ -58,20 +51,6 @@ extern UINTPTR g_intheap_size;
                     Exception module configuration
 =============================================================================*/
 #define LOSCFG_KERNEL_PRINTF                                1
-
-/*=============================================================================
-                    Shell module configuration
-=============================================================================*/
-#ifndef LOSCFG_USE_SHELL
-#define LOSCFG_USE_SHELL                                    0
-#endif
-
-#ifndef LOSCFG_HWI_WITH_ARG
-#define LOSCFG_HWI_WITH_ARG                        1
-#endif
-#ifndef LOSCFG_IRQ_RESP_COUNT
-#define LOSCFG_IRQ_RESP_COUNT                      1
-#endif
 
 /*=============================================================================
                                         Initcall mechanism
