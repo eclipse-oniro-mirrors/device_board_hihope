@@ -124,7 +124,9 @@ SECTIONS
         . = . + __EXC_STACK_SIZE;
         __exc_stack_top = .;
         __except_stack_top = .;
+        __int_stack_start = .;
         . = . + __STACK_SIZE;
+        __int_stack_end = .;
         __stack_top__ = .;
         __start_and_irq_stack_top = .;
     } > SRAM
