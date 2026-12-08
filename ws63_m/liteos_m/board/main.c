@@ -20,6 +20,8 @@
 #include "soc.h"
 #include "pmp_init.h"
 #include "riscv_hal.h"
+#include "los_init_pri.h"
+#include "los_task_pri.h"
 #ifdef LOSCFG_ARCH_CACHE
 #include "arch/cache.h"
 #endif
@@ -84,7 +86,12 @@ LITE_OS_SEC_TEXT_INIT INT32 main(VOID)
 #endif
 
     ws63_board_init();
-    dprintf("\nWS63 ENTER MAIN\n");
+    PRINTK("\nWS63 ENTER MAIN\n");
+
+#ifndef LOSCFG_KERNEL_RAM_PRESET_TINY
+    OsSetMainTask();
+    OsCurrTaskSet((LosTaskCB *)OsGetMainTask());
+#endif
 
     ret = osKernelInitialize();
     if (ret != LOS_OK) {

@@ -103,6 +103,26 @@ SECTIONS
         *(.got)
         *(.got.plt)
         *(.got.*)
+        KEEP(*( SORT (.liteos.table.*)));
+        . = ALIGN(8);
+        __sysinitcall_start = .;
+        __sysinitcall0_start = .;
+        KEEP(*(SORT(.sysinitcall_level0_*)))
+        __sysinitcall1_start = .;
+        KEEP(*(SORT(.sysinitcall_level1_*)))
+        __sysinitcall2_start = .;
+        KEEP(*(SORT(.sysinitcall_level2_*)))
+        __sysinitcall3_start = .;
+        KEEP(*(SORT(.sysinitcall_level3_*)))
+        __sysinitcall4_start = .;
+        KEEP(*(SORT(.sysinitcall_level4_*)))
+        __sysinitcall5_start = .;
+        KEEP(*(SORT(.sysinitcall_level5_*)))
+        __sysinitcall6_start = .;
+        KEEP(*(SORT(.sysinitcall_level6_*)))
+        __sysinitcall7_start = .;
+        KEEP(*(SORT(.sysinitcall_level7_*)))
+        __sysinitcall_end = .;
         . = ALIGN(8);
         __data_end = .;
     } > SRAM AT > PROGRAM_STARTUP
@@ -123,7 +143,9 @@ SECTIONS
         . = . + __EXC_STACK_SIZE;
         __exc_stack_top = .;
         __except_stack_top = .;
+        __int_stack_start = .;
         . = . + __STACK_SIZE;
+        __int_stack_end = .;
         __stack_top__ = .;
         __start_and_irq_stack_top = .;
     } > SRAM
