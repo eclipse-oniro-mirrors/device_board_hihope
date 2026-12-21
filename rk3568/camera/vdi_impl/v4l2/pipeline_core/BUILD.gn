@@ -75,8 +75,6 @@ ohos_shared_library("camera_pipeline_core") {
     "$board_camera_path:config.c",
     "$board_camera_path:params.c",
     "$board_camera_path/device_manager:camera_device_manager",
-    "//device/soc/rockchip/rk3568/hardware/mpp:libmpp",
-    "//device/soc/rockchip/rk3568/hardware/rga:librga",
     "//third_party/libjpeg-turbo:turbojpeg_static",
   ]
 
@@ -95,6 +93,8 @@ ohos_shared_library("camera_pipeline_core") {
     external_deps = [ "hilog:libhilog" ]
   }
   external_deps += [
+    "soc_rk3568:libmpp",
+    "soc_rk3568:librga",
     "c_utils:utils",
     "drivers_interface_camera:libbuffer_producer_sequenceable_1.0",
     "drivers_interface_camera:metadata",
