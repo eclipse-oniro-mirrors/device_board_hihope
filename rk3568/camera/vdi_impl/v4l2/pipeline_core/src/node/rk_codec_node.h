@@ -56,6 +56,7 @@ private:
     void Yuv420ToH264(std::shared_ptr<IBuffer>& buffer);
 
     void* halCtx_ = nullptr;
+    bool mjpegInput_ = false;
     int mppStatus_ = 0;
     uint32_t jpegRotation_;
     uint32_t jpegQuality_;

@@ -51,6 +51,7 @@ ohos_shared_library("camera_pipeline_core") {
   }
   sources = [
     "$board_camera_path/pipeline_core/src/node/rk_codec_node.cpp",
+    "$board_camera_path/pipeline_core/src/node/rk_decodec_node.cpp",
     "$board_camera_path/pipeline_core/src/node/rk_exif_node.cpp",
     "$board_camera_path/pipeline_core/src/node/rk_face_node.cpp",
     "$board_camera_path/pipeline_core/src/node/rk_node_utils.cpp",
