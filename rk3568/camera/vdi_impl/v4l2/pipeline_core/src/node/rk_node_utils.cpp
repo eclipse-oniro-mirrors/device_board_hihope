@@ -27,8 +27,11 @@ static uint32_t ConvertOhosFormat2RkFormat(uint32_t format)
     static map<uint32_t, uint32_t> ohosFormat2AVPixelFormatMap = {
         {CAMERA_FORMAT_RGBA_8888,    RK_FORMAT_RGBA_8888},
         {CAMERA_FORMAT_RGB_888,      RK_FORMAT_RGB_888},
-        {CAMERA_FORMAT_YCRCB_420_SP, RK_FORMAT_YCbCr_420_SP},
-        {CAMERA_FORMAT_YCRCB_420_P,  RK_FORMAT_YCbCr_420_P},
+        {CAMERA_FORMAT_YCRCB_420_SP, RK_FORMAT_YCrCb_420_SP},
+        {CAMERA_FORMAT_YCRCB_420_P,  RK_FORMAT_YCrCb_420_P},
+        {CAMERA_FORMAT_YUYV_422_PKG, RK_FORMAT_YUYV_422},
+        {CAMERA_FORMAT_YCBCR_420_SP, RK_FORMAT_YCbCr_420_SP},
+        {CAMERA_FORMAT_YCBCR_420_P,  RK_FORMAT_YCbCr_420_P},
     };
     auto it = ohosFormat2AVPixelFormatMap.find(format);
     if (it != ohosFormat2AVPixelFormatMap.end()) {
@@ -52,8 +55,7 @@ streamId[%d], index[%d], %d * %d ==> %d * %d, format: %d ==> %d , encodeType: %d
     if (buffer->GetCurWidth() == buffer->GetWidth()
         && buffer->GetCurHeight() == buffer->GetHeight()
         && buffer->GetCurFormat() == buffer->GetFormat()) {
-            CAMERA_LOGE("no need ImageFormatConvert, nothing to do");
-            return false;
+        return false;
     }
     if (buffer->GetIsValidDataInSurfaceBuffer()) {
         CAMERA_LOGD("IsValidDataInSurfaceBuffer ture");

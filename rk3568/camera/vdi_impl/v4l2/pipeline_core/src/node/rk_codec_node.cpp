@@ -12,6 +12,7 @@
  */
 
 #include "rk_codec_node.h"
+#include "rk_decodec_node.h"
 #include "rk_node_utils.h"
 #include <securec.h>
 #include "camera_dump.h"
@@ -38,8 +39,32 @@ RKCodecNode::~RKCodecNode()
     CAMERA_LOGI("~RKCodecNode Node exit.");
 }
 
+// Follow only the main preview path. Fork outputs have their own buffers and must
+// retain their decoded format for scaling and encoding.
+static bool HasMjpegInput(const INode& codec, int32_t streamId)
+{
+    auto inputs = codec.GetInPorts();
+    while (inputs.size() == 1 && inputs.front() && inputs.front()->format_.streamId_ == streamId) {
+        const auto peer = inputs.front()->Peer();
+        const auto node = peer ? peer->GetNode() : nullptr;
+        if (!node) {
+            break;
+        }
+        const std::string name = node->GetName();
+        if (name.rfind("RKDecodec#", 0) == 0) {
+            return std::static_pointer_cast<RKDecodecNode>(node)->GetInputFormat() == V4L2_PIX_FMT_MJPEG;
+        }
+        if (name.rfind("fork#", 0) != 0 && name.rfind("RKScale#", 0) != 0) {
+            return false;
+        }
+        inputs = node->GetInPorts();
+    }
+    return false;
+}
+
 RetCode RKCodecNode::Start(const int32_t streamId)
 {
+    mjpegInput_ = HasMjpegInput(*this, streamId);
     CAMERA_LOGI("RKCodecNode::Start streamId = %{public}d\n", streamId);
     return RC_OK;
 }
@@ -327,10 +352,9 @@ void RKCodecNode::Yuv420ToH264(std::shared_ptr<IBuffer>& buffer)
     size_t buf_size = 0;
     struct timespec ts = {};
     int64_t timestamp = 0;
-    constexpr uint32_t minIFrameBegin = 5;
 
     CAMERA_LOGD("RKCodecNode::Yuv420ToH264 begin");
-    BufferFormatTransform(buffer, CAMERA_FORMAT_YCRCB_420_P);
+    BufferFormatTransform(buffer, CAMERA_FORMAT_YCBCR_420_P);
 
     if (!buffer->GetIsValidDataInSurfaceBuffer()) {
         CAMERA_LOGD("RKCodecNode::Yuv420ToH264 cp sb to cb");
@@ -360,15 +384,11 @@ void RKCodecNode::Yuv420ToH264(std::shared_ptr<IBuffer>& buffer)
             return;
         }
         buf_size = ((MpiEncTestData *)halCtx_)->frame_size;
-        ret = hal_mpp_encode(halCtx_, buffer->GetFileDescriptor(), (unsigned char *)buffer->GetVirAddress(), &buf_size);
-        if (mppStatus_ < minIFrameBegin) {
-            mppStatus_++;
-            hal_mpp_ctx_delete(halCtx_);
-            halCtx_ = nullptr;
-        }
+        ret = hal_mpp_encode(halCtx_, buffer->GetFileDescriptor(), (unsigned char *)buffer->GetVirAddress(),
+            &buf_size);
     }
-    SerchIFps((unsigned char *)buffer->GetVirAddress(), buf_size, buffer);
 
+    SerchIFps((unsigned char *)buffer->GetVirAddress(), buf_size, buffer);
     buffer->SetEsFrameSize(buf_size);
     clock_gettime(CLOCK_MONOTONIC, &ts);
     timestamp = ts.tv_nsec + ts.tv_sec * TIME_CONVERSION_NS_S;
@@ -391,7 +411,7 @@ void RKCodecNode::DeliverBuffer(std::shared_ptr<IBuffer>& buffer)
     }
 
     int32_t id = buffer->GetStreamId();
-    CAMERA_LOGI("RKCodecNode::DeliverBuffer, streamId[%{public}d], index[%{public}d],\
+    CAMERA_LOGD("RKCodecNode::DeliverBuffer, streamId[%{public}d], index[%{public}d],\
 format = %{public}d, encode =  %{public}d",
         id, buffer->GetIndex(), buffer->GetFormat(), buffer->GetEncodeType());
 
@@ -410,6 +430,11 @@ format = %{public}d, encode =  %{public}d",
     CameraDumper& dumper = CameraDumper::GetInstance();
     dumper.DumpBuffer("board_RKCodecNode", ENABLE_RKCODEC_NODE_CONVERTED, buffer);
 
+    // All transformations are finished. The next V4L2 dequeue uses the capture
+    // format to copy bytesused. The negotiated Surface format stays NV21.
+    if (mjpegInput_ && encodeType == ENCODE_TYPE_NULL && !dumper.IsDumpCommandOpened(ENABLE_STREAM_TUNNEL)) {
+        buffer->SetCurFormat(CAMERA_FORMAT_BLOB);
+    }
     return NodeBase::DeliverBuffer(buffer);
 }
 
